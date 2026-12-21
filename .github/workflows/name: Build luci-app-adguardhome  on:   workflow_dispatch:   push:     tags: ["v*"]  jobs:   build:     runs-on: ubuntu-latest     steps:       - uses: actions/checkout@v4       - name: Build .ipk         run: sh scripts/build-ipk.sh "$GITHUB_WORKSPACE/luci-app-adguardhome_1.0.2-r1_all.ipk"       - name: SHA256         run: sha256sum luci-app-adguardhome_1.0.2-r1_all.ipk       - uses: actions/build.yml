@@ -1,0 +1,20 @@
+name: Build luci-app-adguardhome
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build .ipk
+        run: sh scripts/build-ipk.sh "$GITHUB_WORKSPACE/luci-app-adguardhome_1.0.2-r1_all.ipk"
+      - name: SHA256
+        run: sha256sum luci-app-adguardhome_1.0.2-r1_all.ipk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: luci-app-adguardhome-ipk
+          path: luci-app-adguardhome_1.0.2-r1_all.ipk
