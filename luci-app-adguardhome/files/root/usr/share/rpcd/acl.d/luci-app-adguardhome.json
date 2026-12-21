@@ -1,0 +1,1 @@
+{"luci-app-adguardhome":{"description":"LuCI AdGuard Home (DzaWrt)","read":{"file":{"/usr/libexec/adguardhome-luci":["exec"]}},"write":{"file":{"/tmp/adguardhome-yaml-upload":["write"],"/usr/libexec/adguardhome-luci":["exec"]}}}}

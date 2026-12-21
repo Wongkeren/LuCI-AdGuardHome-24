@@ -1,0 +1,71 @@
+#!/bin/sh
+# Helper LuCI AdGuard Home. DzaWrt.
+INIT="${AGH_INIT:-/etc/init.d/adguardhome}"
+PROG="${AGH_PROG:-/usr/bin/AdGuardHome}"
+OPKG="${AGH_OPKG:-opkg}"
+# Path mengikuti config resmi adguardhome terpasang.
+CONFIG="${AGH_CONFIG:-$(uci -q get adguardhome.config.config)}"
+[ -n "$CONFIG" ] || CONFIG=/etc/adguardhome.yaml
+PIDFILE="${AGH_PIDFILE:-$(uci -q get adguardhome.config.pidfile)}"
+[ -n "$PIDFILE" ] || PIDFILE=/run/adguardhome.pid
+
+running() {
+	pid="$(cat "$PIDFILE" 2>/dev/null)"
+	[ -n "$pid" ] && kill -0 "$pid" 2>/dev/null || return 1
+	# PID basi bisa dipakai proses lain; pastikan memang AdGuardHome.
+	[ ! -r "/proc/$pid/cmdline" ] || grep -q AdGuardHome "/proc/$pid/cmdline" 2>/dev/null
+}
+
+case "$1" in
+status)
+	if running; then echo "running=1"; else echo "running=0"; fi
+	if "$INIT" enabled 2>/dev/null; then echo "enabled=1"; else echo "enabled=0"; fi
+	echo "version=$("$PROG" --version 2>/dev/null | head -1)"
+	echo "config=$CONFIG"
+	;;
+enable)
+	"$INIT" enable && "$INIT" start
+	;;
+disable)
+	"$INIT" stop; "$INIT" disable
+	;;
+get-yaml)
+	[ -f "$CONFIG" ] && cat "$CONFIG"
+	;;
+set-yaml|set-yaml-file)
+	tmp="$(mktemp /tmp/adguardhome-yaml.XXXXXX)" || exit 1
+	if [ "$1" = "set-yaml-file" ]; then
+		cat /tmp/adguardhome-yaml-upload > "$tmp" 2>/dev/null
+	else
+		cat > "$tmp"
+	fi
+	if [ ! -s "$tmp" ]; then
+		echo "YAML kosong, tidak disimpan." >&2; rm -f "$tmp"; exit 1
+	fi
+	if ! "$PROG" --check-config -c "$tmp" --no-check-update >/tmp/adguardhome-check.log 2>&1; then
+		echo "YAML ditolak AdGuard Home:" >&2
+		cat /tmp/adguardhome-check.log >&2
+		rm -f "$tmp"; exit 1
+	fi
+	[ -f "$CONFIG" ] && cp "$CONFIG" "$CONFIG.bak.$(date +%Y%m%d-%H%M%S)"
+	mv "$tmp" "$CONFIG"
+	chmod 600 "$CONFIG"
+	if running; then "$INIT" restart; fi
+	echo "YAML tersimpan."
+	;;
+update)
+	was_running=0; running && was_running=1
+	echo "Versi sebelum: $("$PROG" --version 2>/dev/null | head -1)"
+	"$OPKG" update || exit 1
+	if "$OPKG" list-installed adguardhome | grep -q '^adguardhome '; then
+		"$OPKG" upgrade adguardhome || exit 1
+	else
+		"$OPKG" install adguardhome || exit 1
+	fi
+	echo "Versi sesudah: $("$PROG" --version 2>/dev/null | head -1)"
+	if [ "$was_running" = 1 ]; then "$INIT" restart || "$INIT" start; fi
+	;;
+*)
+	echo "Perintah tidak dikenal: $1" >&2; exit 1
+	;;
+esac

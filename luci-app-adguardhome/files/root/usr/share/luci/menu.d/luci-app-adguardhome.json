@@ -1,0 +1,1 @@
+{"admin/services/adguardhome":{"action":{"path":"adguardhome/main","type":"view"},"depends":{"acl":["luci-app-adguardhome"],"fs":{"/usr/bin/AdGuardHome":"executable"}},"order":60,"title":"AdGuard Home"}}
