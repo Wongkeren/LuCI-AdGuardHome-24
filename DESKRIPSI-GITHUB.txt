@@ -1,0 +1,1 @@
+LuCI AdGuard Home buatan DzaWrt khusus OpenWrt 24.10.8: menu Services > AdGuard Home untuk Enable/Disable, editor konfigurasi YAML, dan Update core mengikuti package resmi adguardhome. Sesudah pasang posisi OFF; nyalakan manual dari LuCI. OpenWrt 25 memakai LuCI resmi.

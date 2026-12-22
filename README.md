@@ -45,7 +45,7 @@ satu perintah ini di terminal router:
 opkg update && opkg install adguardhome /tmp/luci-app-adguardhome_1.0.2-r1_all.ipk && /etc/init.d/adguardhome stop && /etc/init.d/adguardhome disable && echo "Terpasang, posisi OFF"
 ```
 
-Perintah itu sekalian mematikan inti resmi sesudah install, karena inti
+Perintah itu sekalian mematikan inti resmi sesudah pasang, karena inti
 resmi bisa aktif sendiri saat terpasang. Sesudah itu refresh LuCI dan
 buka **Services → AdGuard Home**: status harus Mati, tombol Enable bisa
 ditekan, Disable terkunci. Tekan Enable untuk menyalakan, lalu buka
