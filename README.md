@@ -95,3 +95,8 @@ sebagai artifact.
 ## Kredit
 
 Dibuat oleh **DzaWrt**. Lisensi MIT, lihat file `LICENSE`.
+
+Tiap run workflow menerbitkan Release baru bertag unik
+`luci-adguardhome-24.10.8-<tanggal>-run<id>`; Release lama tetap
+tersimpan di GitHub. Builder tidak pernah menghapus atau menimpa
+hasil apa pun, penghapusan hanya manual oleh pemilik repo.

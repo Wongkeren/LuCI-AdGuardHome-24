@@ -11,7 +11,7 @@ cat <<EOF
 ## Hasil build
 
 - \`$IPK\` (dibuat oleh DzaWrt), khusus OpenWrt 24.10.8 format .ipk.
-- Tiap run menerbitkan Release baru bertag unik; Release lama tetap tersimpan di GitHub dan tidak dihapus.
+- Tiap run menerbitkan Release baru bertag unik; Release lama tetap tersimpan di GitHub; builder tidak pernah menghapus atau menimpa hasil apa pun, penghapusan hanya manual oleh pemilik repo.
 
 ## Update / isi
 
