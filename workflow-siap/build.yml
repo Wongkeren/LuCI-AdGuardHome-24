@@ -5,6 +5,10 @@ on:
   push:
     tags: ["v*"]
 
+permissions:
+  contents: write
+  actions: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,8 +17,17 @@ jobs:
       - name: Build .ipk
         run: sh scripts/build-ipk.sh "$GITHUB_WORKSPACE/luci-app-adguardhome_1.0.2-r1_all.ipk"
       - name: SHA256
-        run: sha256sum luci-app-adguardhome_1.0.2-r1_all.ipk
+        run: |
+          sha256sum luci-app-adguardhome_1.0.2-r1_all.ipk | tee SHA256SUMS.txt
+          bash scripts/make-notes.sh luci-app-adguardhome_1.0.2-r1_all.ipk > notes.md
       - uses: actions/upload-artifact@v4
         with:
-          name: luci-app-adguardhome-ipk
-          path: luci-app-adguardhome_1.0.2-r1_all.ipk
+          name: luci-adguardhome-ipk
+          path: |
+            luci-app-adguardhome_1.0.2-r1_all.ipk
+            SHA256SUMS.txt
+          retention-days: 90
+      - name: Publish release (previous releases are kept)
+        if: github.event_name == 'workflow_dispatch'
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: bash scripts/publish-latest.sh luci-adguardhome-24.10.8 'LuCI AdGuard Home 24.10.8' notes.md luci-adguardhome- luci-app-adguardhome_1.0.2-r1_all.ipk SHA256SUMS.txt
